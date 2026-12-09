@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import io
 from pathlib import Path
 
@@ -78,10 +79,31 @@ def _save_side_by_side(ref: Image.Image, test: Image.Image, out_path: Path) -> N
     canvas.save(out_path, format="PNG")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Prüft die Render-Genauigkeit kompilierter Vorlagen gegen Photoshop-PSDs."
+    )
+    parser.add_argument(
+        "--psd-dir",
+        type=Path,
+        required=True,
+        help="Ordner mit den Original-PSD-Vorlagen (mockup-*.psd)",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=Path("output/fidelity_check"),
+        help="Ausgabeordner für Vergleichsbilder",
+    )
+    parser.add_argument("--medikation-psd", type=Path, default=None)
+    parser.add_argument("--medikation-png", type=Path, default=None)
+    parser.add_argument("--diskurs-psd", type=Path, default=None)
+    parser.add_argument("--sample-cover", type=Path, default=None)
+    args = parser.parse_args(argv)
+
     templates = {t.id: t for t in discover_templates(get_templates_dir())}
-    psd_dir = Path(r"z:\13_Bildmaterial\01_Vorlagen\Bestellbereich")
-    out_dir = Path("output/fidelity_check")
+    psd_dir = args.psd_dir
+    out_dir = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
     worst_mae = 0.0
@@ -104,23 +126,12 @@ def main() -> int:
         )
         _save_side_by_side(ref, ours, out_dir / f"{tpl_id}_compare.png")
 
-    # Echte Produktions-Vergleiche: Medikation & Diskurs2027
     prod_cases = [
-        (
-            "REAL Medikation Export",
-            Path(r"Z:\13_Bildmaterial\04_Grafiken\Shop\Kurzratgeber\mockup-hand-magazin_Medikation.psd"),
-            Path(r"Z:\13_Bildmaterial\04_Grafiken\Shop\Kurzratgeber\Export\mockup-hand-magazin_Medikation.png"),
-            "REAL_Medikation_compare.png",
-        ),
-        (
-            "REAL Diskurs2027 PSD",
-            Path(r"Z:\13_Bildmaterial\04_Grafiken\Shop\Magazin\mockup-hand-magazin_Diskurs2027.psd"),
-            None,
-            "REAL_Diskurs2027_compare.png",
-        ),
+        ("REAL Medikation Export", args.medikation_psd, args.medikation_png, "REAL_Medikation_compare.png"),
+        ("REAL Diskurs PSD", args.diskurs_psd, None, "REAL_Diskurs_compare.png"),
     ]
     for label, psd_p, png_p, out_name in prod_cases:
-        if not psd_p.is_file():
+        if psd_p is None or not psd_p.is_file():
             continue
         p_obj = PSDImage.open(psd_p)
         p_cover = _extract_embedded_cover_rgb(p_obj)
@@ -146,20 +157,16 @@ def main() -> int:
             )
             _save_side_by_side(ref_img, p_ours, out_dir / out_name)
 
-    # Test mit hochgeladenem ZQP diskurs Bild (Ambulante Pflege)
-    diskurs_img = Path(
-        r"C:\Users\marco\.gemini\antigravity\brain\f77f0aac-d591-4b88-a02b-5ae8b806a38c\.user_uploaded\media_1796812326763_00dd1ab6.jpg"
-    )
-    if diskurs_img.is_file():
-        cover_rgb = load_cover_source(diskurs_img)
+    if args.sample_cover is not None and args.sample_cover.is_file():
+        cover_rgb = load_cover_source(args.sample_cover)
         for tid in ("mockup-hand-magazin", "mockup-magazin", "mockup-tablet", "mockup-hand-tablet"):
             rendered = render_cover_image(
                 cover_rgb,
                 templates[tid],
                 RenderOptions(scale_mode="cover", background_color=None),
             )
-            rendered.save(out_dir / f"diskurs_{tid}.png", format="PNG")
-        print("Saved ZQP diskurs sample renders to", out_dir)
+            rendered.save(out_dir / f"sample_{tid}.png", format="PNG")
+        print("Saved sample renders to", out_dir)
 
     return 0 if worst_mae < 5.0 else 1
 

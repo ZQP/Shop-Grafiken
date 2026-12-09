@@ -7,9 +7,10 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from PySide6.QtCore import QObject, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QColor, QDragEnterEvent, QDropEvent, QImage, QPainter, QPixmap
+from PySide6.QtCore import QObject, QSettings, Qt, QThread, QTimer, Signal
+from PySide6.QtGui import QAction, QColor, QDragEnterEvent, QDropEvent, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import (
+    QApplication,
     QCheckBox,
     QComboBox,
     QFileDialog,
@@ -29,6 +30,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from shop_grafiken import __version__
 from shop_grafiken.cli import build_output_filename
 from shop_grafiken.engine.compositor import render_cover_image
 from shop_grafiken.engine.pdf_loader import (
@@ -38,6 +40,8 @@ from shop_grafiken.engine.pdf_loader import (
 )
 from shop_grafiken.models import PdfInfo, RenderOptions, TemplateSpec, discover_templates
 from shop_grafiken.paths import get_templates_dir
+from shop_grafiken.ui.update_dialog import UpdateDialog
+from shop_grafiken.updater import UpdateInfo, check_for_update
 
 
 def _pil_to_qpixmap(img: Image.Image) -> QPixmap:
@@ -117,6 +121,29 @@ class _ExportWorker(QObject):
             self.finished.emit(written)
         except Exception as exc:
             self.failed.emit(str(exc))
+
+
+class _UpdateCheckWorker(QObject):
+    """Prüft im Hintergrund auf eine neuere Version über GitHub Releases."""
+
+    update_found = Signal(object, bool)
+    up_to_date = Signal(bool)
+    failed = Signal(str, bool)
+
+    def __init__(self, manual: bool) -> None:
+        super().__init__()
+        self.manual = manual
+
+    def run(self) -> None:
+        try:
+            info = check_for_update(__version__)
+        except Exception as exc:
+            self.failed.emit(str(exc), self.manual)
+            return
+        if info is not None:
+            self.update_found.emit(info, self.manual)
+        else:
+            self.up_to_date.emit(self.manual)
 
 
 class CheckerboardPreviewWidget(QWidget):
@@ -243,9 +270,15 @@ class TemplateCard(QFrame):
 class MainWindow(QMainWindow):
     """Hauptfenster für die PDF-zu-1024x1024-PNG-Generierung."""
 
-    def __init__(self, templates_dir: Path | None = None) -> None:
+    def __init__(
+        self,
+        templates_dir: Path | None = None,
+        auto_check_updates: bool = True,
+    ) -> None:
         super().__init__()
-        self.setWindowTitle("ZQP Shop-Grafiken — 1024×1024 Mockup-Generator")
+        self.setWindowTitle(
+            f"ZQP Shop-Grafiken v{__version__} — 1024×1024 Mockup-Generator"
+        )
         self.setMinimumSize(1120, 740)
         self.setAcceptDrops(True)
 
@@ -265,16 +298,42 @@ class MainWindow(QMainWindow):
         self._preview_worker: _PreviewWorker | None = None
         self._export_thread: QThread | None = None
         self._export_worker: _ExportWorker | None = None
+        self._update_thread: QThread | None = None
+        self._update_worker: _UpdateCheckWorker | None = None
 
         self._preview_timer = QTimer(self)
         self._preview_timer.setSingleShot(True)
         self._preview_timer.setInterval(80)
         self._preview_timer.timeout.connect(self._start_preview_render)
 
+        self._build_menu()
         self._build_ui()
         self._apply_stylesheet()
         if self._focused_template_id:
             self._focus_template(self._focused_template_id)
+
+        if auto_check_updates:
+            QTimer.singleShot(700, lambda: self.check_updates(manual=False))
+
+    def _build_menu(self) -> None:
+        help_menu = self.menuBar().addMenu("Hilfe")
+        act_update = QAction("Nach Updates suchen…", self)
+        act_update.triggered.connect(lambda: self.check_updates(manual=True))
+        act_about = QAction("Über ZQP Shop-Grafiken", self)
+        act_about.triggered.connect(self._show_about_dialog)
+        help_menu.addAction(act_update)
+        help_menu.addSeparator()
+        help_menu.addAction(act_about)
+
+    def _show_about_dialog(self) -> None:
+        QMessageBox.about(
+            self,
+            "Über ZQP Shop-Grafiken",
+            f"<b>ZQP Shop-Grafiken</b><br>"
+            f"Version {__version__}<br><br>"
+            "Automatische Erstellung von 1024×1024-PNG-Mockups aus PDF-Covern "
+            "und Bilddateien ohne Photoshop.",
+        )
 
     def _apply_stylesheet(self) -> None:
         self.setStyleSheet(
@@ -431,7 +490,7 @@ class MainWindow(QMainWindow):
         return box
 
     def _build_options_group(self) -> QGroupBox:
-        box = QGroupBox("3. Skalierung & Export-Einstellungen")
+        box = QGroupBox("3. Skalierung && Export-Einstellungen")
         grid = QGridLayout(box)
         grid.setHorizontalSpacing(10)
         grid.setVerticalSpacing(8)
@@ -761,3 +820,64 @@ class MainWindow(QMainWindow):
     def _open_export_folder(self) -> None:
         if self._last_export_dir and self._last_export_dir.exists():
             os.startfile(str(self._last_export_dir))  # noqa: S606
+
+    def check_updates(self, manual: bool = True) -> None:
+        """Startet eine asynchrone Update-Prüfung gegen GitHub Releases."""
+        if self._update_thread is not None:
+            return
+        if manual:
+            self.status_label.setText("Suche nach Updates…")
+
+        thread = QThread(self)
+        worker = _UpdateCheckWorker(manual=manual)
+        worker.moveToThread(thread)
+        thread.started.connect(worker.run)
+        worker.update_found.connect(self._on_update_found)
+        worker.up_to_date.connect(self._on_update_up_to_date)
+        worker.failed.connect(self._on_update_failed)
+        worker.update_found.connect(thread.quit)
+        worker.up_to_date.connect(thread.quit)
+        worker.failed.connect(thread.quit)
+        thread.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.finished.connect(self._cleanup_update_thread)
+        self._update_thread = thread
+        self._update_worker = worker
+        thread.start()
+
+    def _cleanup_update_thread(self) -> None:
+        self._update_thread = None
+        self._update_worker = None
+
+    def _on_update_found(self, info: UpdateInfo, manual: bool) -> None:
+        settings = QSettings("ZQP", "Shop-Grafiken")
+        skipped_ver = str(settings.value("skipped_version", "") or "")
+        if not manual and skipped_ver == info.version:
+            return
+
+        dlg = UpdateDialog(info, parent=self)
+        dlg.exec()
+        if dlg.skipped:
+            settings.setValue("skipped_version", info.version)
+        elif dlg.update_launched:
+            app = QApplication.instance()
+            if app is not None:
+                app.quit()
+
+    def _on_update_up_to_date(self, manual: bool) -> None:
+        if manual:
+            self.status_label.setText("Die Anwendung ist auf dem neuesten Stand.")
+            QMessageBox.information(
+                self,
+                "Kein Update verfügbar",
+                f"Du verwendest bereits die aktuelle Version ({__version__}).",
+            )
+
+    def _on_update_failed(self, message: str, manual: bool) -> None:
+        if manual:
+            self.status_label.setText("Update-Prüfung fehlgeschlagen.")
+            QMessageBox.warning(
+                self,
+                "Update-Prüfung nicht möglich",
+                f"Es konnte nicht nach Updates gesucht werden:\n{message}",
+            )

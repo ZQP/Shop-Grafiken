@@ -7,7 +7,10 @@ a = Analysis(
     [str(project_root / "src" / "shop_grafiken" / "app.py")],
     pathex=[str(project_root / "src")],
     binaries=[],
-    datas=[(str(project_root / "templates"), "templates")],
+    datas=[
+        (str(project_root / "templates"), "templates"),
+        (str(project_root / "assets"), "assets"),
+    ],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -42,6 +45,7 @@ exe = EXE(
     strip=False,
     upx=False,
     console=False,
+    icon=str(project_root / "assets" / "app_icon.ico"),
     disable_windowed_traceback=False,
 )
 

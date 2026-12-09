@@ -83,9 +83,9 @@ def test_discover_all_seven_templates() -> None:
         "mockup-hand-flyer",
         "mockup-magazin",
         "mockup-hand-magazin",
-        "mockup-poster",
         "mockup-tablet",
         "mockup-hand-tablet",
+        "mockup-poster",
     ]
     suffixes = {t.id: t.export_suffix for t in templates}
     assert suffixes["mockup-hand-magazin"] == "Magazin-mit-Hand"
@@ -261,7 +261,7 @@ def test_gui_offscreen_smoke(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     from shop_grafiken.ui.main_window import MainWindow
 
     app = QApplication.instance() or QApplication([])
-    win = MainWindow(templates_dir=get_templates_dir())
+    win = MainWindow(templates_dir=get_templates_dir(), auto_check_updates=False)
 
     pdf_path = _make_pdf(tmp_path / "Test.pdf", 148, 210)
     win.load_pdf(pdf_path)

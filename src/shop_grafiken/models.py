@@ -11,9 +11,9 @@ PREFERRED_TEMPLATE_ORDER: tuple[str, ...] = (
     "mockup-hand-flyer",
     "mockup-magazin",
     "mockup-hand-magazin",
-    "mockup-poster",
     "mockup-tablet",
     "mockup-hand-tablet",
+    "mockup-poster",
 )
 
 

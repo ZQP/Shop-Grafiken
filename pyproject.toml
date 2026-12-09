@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shop-grafiken"
-version = "0.1.0"
+version = "0.2.0"
 description = "Eigenständiges Windows-Programm zur automatischen Erstellung von 1024x1024-PNG-Shop-Grafiken aus PDF-Covern"
 readme = "README.md"
 requires-python = ">=3.11"
