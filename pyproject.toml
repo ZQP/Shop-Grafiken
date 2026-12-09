@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shop-grafiken"
+version = "0.1.0"
+description = "Eigenständiges Windows-Programm zur automatischen Erstellung von 1024x1024-PNG-Shop-Grafiken aus PDF-Covern"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.7",
+    "pymupdf>=1.24",
+    "opencv-python-headless>=4.10",
+    "numpy>=1.26",
+    "Pillow>=10.4",
+    "psd-tools>=1.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pyinstaller>=6.10",
+]
+
+[project.scripts]
+shop-grafiken = "shop_grafiken.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
