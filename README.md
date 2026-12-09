@@ -53,10 +53,18 @@ powershell -ExecutionPolicy Bypass -File scripts\build_installer.ps1
 
 Erzeugt `dist\ShopGrafiken\ShopGrafiken.exe` sowie den signier-/prüfbaren Installer unter `dist\installer\ShopGrafiken-Setup-<Version>.exe` samt `SHA256SUMS.txt`.
 
+## Dokumentation & Release-Prozess
+
+- **[Technische & fachliche Dokumentation](docs/DOKUMENTATION.md)** — Architektur, Template-Aufbau, PSD-Importer, Installer, Auto-Update-Ablauf und Build-Details.
+- **[Änderungshistorie (CHANGELOG)](CHANGELOG.md)** — Übersicht aller veröffentlichten Versionen.
+- **[Agenten-Leitfaden & Release-Runbook](AGENTS.md)** — Verbindliche Projektregeln und Ablauf, nach dem der KI-Assistent auf Aufforderung selbstständig neue Releases erstellt und ausrollt.
+
 ### Neues Update für alle Anwender ausrollen
 
-1. Versionsnummer in `src/shop_grafiken/__init__.py` (`__version__`) und `pyproject.toml` (`version`) erhöhen (z. B. `0.3.0`).
-2. Änderungen committen und auf `main` pushen.
+Releases werden auf Aufforderung vom KI-Assistenten gemäß [AGENTS.md](AGENTS.md) (oder manuell per Tag-Push) durchgeführt:
+
+1. Versionsnummer in `src/shop_grafiken/__init__.py` (`__version__`) und `pyproject.toml` (`version`) erhöhen (z. B. `0.3.0`) und `CHANGELOG.md` ergänzen.
+2. Tests ausführen (`.\.venv\Scripts\pytest.exe -v`), Änderungen committen und auf `main` pushen.
 3. Release-Tag setzen und pushen:
    ```powershell
    git tag -a v0.3.0 -m "Release v0.3.0"
