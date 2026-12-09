@@ -1,0 +1,52 @@
+{
+  "id": "mockup-magazin",
+  "display_name": "Magazin / Ratgeber",
+  "export_suffix": "Magazin",
+  "format_label": "Magazin",
+  "aspect_ratio": 0.7338,
+  "canvas_width": 1024,
+  "canvas_height": 1024,
+  "preview_file": "preview.png",
+  "optional_bg_color": "#FCFAF8",
+  "smart_object": {
+    "width": 576,
+    "height": 785,
+    "quad": [
+      [
+        232.0,
+        103.0
+      ],
+      [
+        750.0,
+        77.38060094886664
+      ],
+      [
+        750.0,
+        939.3517965613096
+      ],
+      [
+        232.0,
+        924.0
+      ]
+    ],
+    "warp_mesh": null,
+    "blend_mode": "norm",
+    "opacity": 1.0,
+    "mask_file": null
+  },
+  "below_layers": [
+    {
+      "file": "below_01.png",
+      "name": "Schatten Magazin",
+      "blend_mode": "mul ",
+      "opacity": 0.4
+    },
+    {
+      "file": "below_02.png",
+      "name": "Mockup Magazin",
+      "blend_mode": "norm",
+      "opacity": 1.0
+    }
+  ],
+  "above_layers": []
+}

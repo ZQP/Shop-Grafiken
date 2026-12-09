@@ -1,0 +1,46 @@
+{
+  "id": "mockup-poster",
+  "display_name": "Poster / A4",
+  "export_suffix": "Poster",
+  "format_label": "DIN A4",
+  "aspect_ratio": 0.7072,
+  "canvas_width": 1024,
+  "canvas_height": 1024,
+  "preview_file": "preview.png",
+  "optional_bg_color": "#FCFAF8",
+  "smart_object": {
+    "width": 2480,
+    "height": 3507,
+    "quad": [
+      [
+        206.89287422285997,
+        81.0
+      ],
+      [
+        816.8769239566136,
+        81.0
+      ],
+      [
+        816.8769239566136,
+        942.647410134713
+      ],
+      [
+        206.89287422285997,
+        942.647410134713
+      ]
+    ],
+    "warp_mesh": null,
+    "blend_mode": "norm",
+    "opacity": 1.0,
+    "mask_file": null
+  },
+  "below_layers": [
+    {
+      "file": "below_01.png",
+      "name": "Schatten Poster",
+      "blend_mode": "mul ",
+      "opacity": 0.4
+    }
+  ],
+  "above_layers": []
+}

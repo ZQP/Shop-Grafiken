@@ -1,37 +1,60 @@
 # ZQP Shop-Grafiken
 
-Eigenständiges Windows-Desktopprogramm zur automatisierten Erstellung von **1024×1024 px PNG-Shop-Grafiken** aus der 1. Seite von Publikations-PDFs auf Basis der ZQP-Mockup-Vorlagen — komplett ohne Adobe Photoshop.
+Eigenständiges Windows-Desktopprogramm zur automatisierten Erstellung von **1024×1024 px PNG-Shop-Grafiken** aus der 1. Seite von Publikations-PDFs oder fertigen Cover-Bilddateien auf Basis der ZQP-Mockup-Vorlagen — komplett **ohne installiertes Adobe Photoshop**.
 
-## Ziel & Workflow
+## Funktionen
 
-1. **PDF auswählen:** Beliebige PDF-Datei einer neuen Schrift laden (Drag & Drop oder Dateidialog).
-2. **Vorlagen wählen:** Gewünschte Mockup-Vorlagen per Vorschau-Kacheln auswählen.
-3. **Automatisch skalieren & einpassen:** Seite 1 wird hochauflösend gerendert, automatisch so skaliert, dass sie **100 % der Smart-Object-Fläche** ausfüllt (ohne weiße Ränder), perspektivisch bzw. per Bézier-Warp verformt und mit den Schatten-, Licht- und Maskenebenen der Vorlage verblendet.
-4. **Exportieren:** Ausgabe als **1024×1024 px PNG**.
+- **PDF- und Bild-Eingabe:** Verarbeitet Seite 1 von PDF-Dateien (inkl. CMYK→sRGB-Konvertierung und automatischem `TrimBox`-Beschnitt bei Druck-PDFs) sowie gängige Bildformate (`.png`, `.jpg`, `.jpeg`, `.webp`, `.tif`, `.tiff`, `.bmp`) per Drag & Drop oder Dateiauswahl.
+- **7 kompilierte ZQP-Vorlagen (ohne Photoshop):**
+  - `mockup-flyer` → `<Name>-Flyer.png` (`DIN lang`)
+  - `mockup-hand-flyer` → `<Name>-Flyer-mit-Hand.png` (`DIN lang`)
+  - `mockup-magazin` → `<Name>-Magazin.png` (`Magazin`)
+  - `mockup-hand-magazin` → `<Name>-Magazin-mit-Hand.png` (`Magazin`, inkl. `Linear nachbelichten` & Handmaske)
+  - `mockup-poster` → `<Name>-Poster.png` (`DIN A4`)
+  - `mockup-tablet` → `<Name>-Tablet.png` (`Magazin / Tablet`)
+  - `mockup-hand-tablet` → `<Name>-Tablet-mit-Hand.png` (`DIN A4`)
+- **Drei Skalierungsmodi für 100-%-Füllung:**
+  1. `100 % füllen (proportional)` *(Standard)* — skaliert proportional bis 100 % der Fläche gefüllt sind (zentrierter Beschnitt ohne Verzerrung und ohne weiße Ränder).
+  2. `Einpassen + Randfarbe automatisch` — passt das vollständige Cover unbeschnitten ein und ergänzt überstehende Ränder automatisch in der Randfarbe des Covers (z. B. für DIN-lang-Flyer im Tablet-Mockup).
+  3. `100 % einpassen (strecken)` — streckt exakt auf die Smart-Object-Abmessungen.
+- **Export:** Immer exakt **1024×1024 px PNG**, wahlweise **transparent** (Standard) oder mit hellem Hintergrund (`#FCFAF8`).
 
-## Analysierte PSD-Vorlagen
+## Windows-Programm starten & bauen
 
-| Vorlage | Smart-Object-Größe | Transformation & Besonderheiten |
-| --- | --- | --- |
-| `mockup-poster_1024x1024px` | `2480×3507` (DIN A4) | Gerades Rechteck, Schatten darunter |
-| `mockup-tablet_1024x1024px` | `576×785` (~1:1,363) | Gerades Rechteck, Tablet-Korpus + Display-Schatten (`Multiply`) darüber |
-| `mockup-hand-tablet_1024x1024` | `2480×3507` (DIN A4) | Gerades Rechteck, Tablet- & Display-Schatten + Hand-Gruppe darüber |
-| `mockup-flyer_1024x1024px` | `1179×2480` (DIN lang) | 4-Eck-Perspektive (`nonAffineTransform`), Schatten & Flyer-Korpus darunter |
-| `mockup-hand-flyer_1024x1024px` | `1179×2480` (DIN lang) | Wie `mockup-flyer`, zusätzlich Hand-Gruppe über der unteren linken Ecke |
-| `mockup-magazin_1024x1024px` | `576×785` (~1:1,363) | 4-Eck-Perspektive (`nonAffineTransform`), Schatten & Magazin-Korpus darunter |
-| `mockup-hand-magazin_1024x1024` | `576×785` (~1:1,363) | 4×4-Bézier-Warp (`warpCustom`), Füllmethode `Linear nachbelichten` (`lbrn`), Ebenenmaske für Hand/Finger |
-
-## Geplante Projektstruktur
+Nach dem Build liegt die eigenständige Windows-Anwendung unter:
 
 ```text
-Shop-Grafiken/
-├── pyproject.toml
-├── README.md
-├── src/shop_grafiken/
-│   ├── engine/        # PDF-Renderer, 100%-Cover-Scaler, Perspektiv-/Warp-Compositor
-│   ├── ui/            # PySide6 Windows-Oberfläche
-│   └── template_importer.py
-├── tools/             # PSD-Template-Compiler (einmalige Konvertierung in Template-Pakete)
-├── templates/         # Kompilierte Vorlagen-Pakete (ohne Photoshop nutzbar)
-└── tests/             # Automatisierte Tests (pytest)
+dist\ShopGrafiken\ShopGrafiken.exe
+```
+
+Der Ordner `dist\ShopGrafiken\` kann auf jeden Windows-PC kopiert werden (keine Python- oder Photoshop-Installation nötig). Der darin enthaltene Ordner `templates\` bleibt direkt austausch- und erweiterbar.
+
+Build selbst neu erzeugen:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_exe.ps1
+```
+
+## Entwicklung & CLI
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+
+# GUI starten
+.\.venv\Scripts\shop-grafiken.exe
+
+# CLI-Stapelverarbeitung (PDF oder Bilddatei)
+.\.venv\Scripts\shop-grafiken-cli.exe "Pfad\zur\Datei.pdf" --templates all --out-dir ".\export"
+
+# Tests ausführen
+.\.venv\Scripts\pytest.exe -v
+```
+
+## Neue Photoshop-Vorlagen hinzufügen
+
+Neue `.psd`-Vorlagen lassen sich einmalig mit dem Template-Compiler in das `templates\`-Format überführen:
+
+```powershell
+.\.venv\Scripts\python.exe tools\import_psd.py "Pfad\zur\neuen_vorlage.psd" --out templates
 ```

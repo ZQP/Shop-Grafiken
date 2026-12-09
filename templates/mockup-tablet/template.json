@@ -1,0 +1,59 @@
+{
+  "id": "mockup-tablet",
+  "display_name": "Tablet",
+  "export_suffix": "Tablet",
+  "format_label": "Magazin / Tablet",
+  "aspect_ratio": 0.7338,
+  "canvas_width": 1024,
+  "canvas_height": 1024,
+  "preview_file": "preview.png",
+  "optional_bg_color": "#FCFAF8",
+  "smart_object": {
+    "width": 576,
+    "height": 785,
+    "quad": [
+      [
+        231.0,
+        124.0
+      ],
+      [
+        794.8493129037232,
+        124.0
+      ],
+      [
+        794.8493129037232,
+        892.7046188264163
+      ],
+      [
+        231.0,
+        892.7046188264163
+      ]
+    ],
+    "warp_mesh": null,
+    "blend_mode": "norm",
+    "opacity": 1.0,
+    "mask_file": null
+  },
+  "below_layers": [
+    {
+      "file": "below_01.png",
+      "name": "Schatten Tablet",
+      "blend_mode": "mul ",
+      "opacity": 0.4
+    }
+  ],
+  "above_layers": [
+    {
+      "file": "above_01.png",
+      "name": "Schatten Display",
+      "blend_mode": "mul ",
+      "opacity": 0.8
+    },
+    {
+      "file": "above_02.png",
+      "name": "Mockup Tablet",
+      "blend_mode": "norm",
+      "opacity": 1.0
+    }
+  ]
+}

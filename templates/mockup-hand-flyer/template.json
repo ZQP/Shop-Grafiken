@@ -1,0 +1,77 @@
+{
+  "id": "mockup-hand-flyer",
+  "display_name": "Flyer (mit Hand)",
+  "export_suffix": "Flyer-mit-Hand",
+  "format_label": "DIN lang",
+  "aspect_ratio": 0.4754,
+  "canvas_width": 1024,
+  "canvas_height": 1024,
+  "preview_file": "preview.png",
+  "optional_bg_color": "#FCFAF8",
+  "smart_object": {
+    "width": 1179,
+    "height": 2480,
+    "quad": [
+      [
+        313.0,
+        97.0
+      ],
+      [
+        698.0,
+        76.22334352113488
+      ],
+      [
+        698.0,
+        939.4756934432846
+      ],
+      [
+        313.0,
+        928.0
+      ]
+    ],
+    "warp_mesh": null,
+    "blend_mode": "norm",
+    "opacity": 1.0,
+    "mask_file": null
+  },
+  "below_layers": [
+    {
+      "file": "below_01.png",
+      "name": "Schatten Flyer",
+      "blend_mode": "mul ",
+      "opacity": 0.4
+    },
+    {
+      "file": "below_02.png",
+      "name": "Schatten Flyerkante",
+      "blend_mode": "mul ",
+      "opacity": 0.6
+    },
+    {
+      "file": "below_03.png",
+      "name": "Mockup Flyer",
+      "blend_mode": "norm",
+      "opacity": 1.0
+    }
+  ],
+  "above_layers": [
+    {
+      "file": "above_01.png",
+      "name": "Schatten Hand",
+      "blend_mode": "mul ",
+      "opacity": 0.3607843137254902
+    },
+    {
+      "file": "above_02.png",
+      "name": "Schatten Handkante",
+      "blend_mode": "norm",
+      "opacity": 0.30196078431372547
+    },
+    {
+      "file": "above_03.png",
+      "name": "Hand",
+      "blend_mode": "norm",
+      "opacity": 1.0
+    }
+  ]
+}

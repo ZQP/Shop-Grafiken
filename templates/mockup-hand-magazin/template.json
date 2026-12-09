@@ -1,0 +1,52 @@
+{
+  "id": "mockup-hand-magazin",
+  "display_name": "Magazin / Ratgeber (mit Hand)",
+  "export_suffix": "Magazin-mit-Hand",
+  "format_label": "Magazin",
+  "aspect_ratio": 0.7338,
+  "canvas_width": 1024,
+  "canvas_height": 1024,
+  "preview_file": "preview.png",
+  "optional_bg_color": "#FCFAF8",
+  "smart_object": {
+    "width": 576,
+    "height": 785,
+    "quad": [
+      [
+        300.0716247558594,
+        88.20417022705078
+      ],
+      [
+        797.07421875,
+        95.83493041992188
+      ],
+      [
+        775.63623046875,
+        843.783447265625
+      ],
+      [
+        275.0567321777344,
+        824.9297485351562
+      ]
+    ],
+    "warp_mesh": null,
+    "blend_mode": "lbrn",
+    "opacity": 1.0,
+    "mask_file": "cover_mask.png"
+  },
+  "below_layers": [
+    {
+      "file": "below_01.png",
+      "name": "Hand+Mockup Schatten",
+      "blend_mode": "norm",
+      "opacity": 1.0
+    },
+    {
+      "file": "below_02.png",
+      "name": "Hand+Mockup",
+      "blend_mode": "norm",
+      "opacity": 1.0
+    }
+  ],
+  "above_layers": []
+}

@@ -1,0 +1,77 @@
+{
+  "id": "mockup-hand-tablet",
+  "display_name": "Tablet (mit Hand)",
+  "export_suffix": "Tablet-mit-Hand",
+  "format_label": "DIN A4",
+  "aspect_ratio": 0.7072,
+  "canvas_width": 1024,
+  "canvas_height": 1024,
+  "preview_file": "preview.png",
+  "optional_bg_color": "#FCFAF8",
+  "smart_object": {
+    "width": 2480,
+    "height": 3507,
+    "quad": [
+      [
+        292.0,
+        113.0
+      ],
+      [
+        804.0,
+        113.0
+      ],
+      [
+        804.0,
+        837.0
+      ],
+      [
+        292.0,
+        837.0
+      ]
+    ],
+    "warp_mesh": null,
+    "blend_mode": "norm",
+    "opacity": 1.0,
+    "mask_file": null
+  },
+  "below_layers": [
+    {
+      "file": "below_01.png",
+      "name": "Schatten Tablet",
+      "blend_mode": "mul ",
+      "opacity": 1.0
+    }
+  ],
+  "above_layers": [
+    {
+      "file": "above_01.png",
+      "name": "Schatten Display",
+      "blend_mode": "mul ",
+      "opacity": 1.0
+    },
+    {
+      "file": "above_02.png",
+      "name": "Mockup Tablet",
+      "blend_mode": "norm",
+      "opacity": 1.0
+    },
+    {
+      "file": "above_03.png",
+      "name": "Schatten Hand",
+      "blend_mode": "mul ",
+      "opacity": 0.3607843137254902
+    },
+    {
+      "file": "above_04.png",
+      "name": "Schatten Handkante",
+      "blend_mode": "norm",
+      "opacity": 0.30196078431372547
+    },
+    {
+      "file": "above_05.png",
+      "name": "Hand",
+      "blend_mode": "norm",
+      "opacity": 1.0
+    }
+  ]
+}
